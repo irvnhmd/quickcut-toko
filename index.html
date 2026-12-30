@@ -3,26 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Halo Studio — Editor Video 9:16 TikTok & Shopee</title>
+  <title>Halo Studio — Editor Video 9:16</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
-  <meta name="theme-color" content="#050b14" />
+  <meta name="theme-color" content="#000000" />
   <style>
     :root {
-      --bg: #050b14;
-      --surface: #0c1626;
-      --surface-2: #132238;
-      --border: #1e3352;
-      --text: #f8fafc;
-      --text-muted: #8aa4c2;
+      --bg: #000000;
+      --surface: #121215;
+      --card: #1c1c21;
+      --card-active: #27272e;
+      --border: #2a2a32;
+      --text: #ffffff;
+      --muted: #8e8e98;
       --primary: #00c8ff;
-      --primary-hover: #00aee0;
       --primary-text: #041320;
-      --danger: #ff3b5c;
-      --success: #10b981;
-      --radius: 14px;
-      --radius-sm: 10px;
-      --dock-h: 64px;
+      --accent: #fe2c55;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -36,364 +32,405 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
-    /* Full-Screen CapCut/TikTok App Shell */
-    .studio-shell {
+    .app {
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
       background: var(--bg);
       position: relative;
     }
 
-    /* TOP BAR */
-    .topbar {
-      height: 52px;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      flex-shrink: 0;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-logo {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
-      filter: drop-shadow(0 0 8px rgba(0, 200, 255, 0.4));
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill-btn {
-      border: none;
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: transform 0.12s, opacity 0.12s;
-    }
-    .pill-btn:active { transform: scale(0.96); }
-    .pill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .btn-ghost {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-export {
-      background: var(--primary);
-      color: var(--primary-text);
-    }
-
-    /* CENTER STAGE (9:16 PREVIEW) */
-    .stage {
+    /* TOP PREVIEW AREA */
+    .preview-stage {
       flex: 1;
       min-height: 0;
+      position: relative;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 14px 6px;
-      position: relative;
-      overflow: hidden;
+      padding: 10px 56px 6px;
     }
 
-    .preview-box {
-      position: relative;
+    .top-left-btn, .top-right-btn {
+      position: absolute;
+      top: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .top-left-btn {
+      left: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      padding: 5px 10px 5px 6px;
+      gap: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .top-left-btn img { width: 22px; height: 22px; object-fit: contain; }
+
+    .top-right-btn {
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(0, 200, 255, 0.4);
+    }
+    .top-right-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .preview-frame {
       height: 100%;
       max-height: 100%;
       aspect-ratio: 9 / 16;
-      background: #000;
-      border-radius: 16px;
+      background: #0d0d10;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255,255,255,0.15);
+      position: relative;
       cursor: pointer;
     }
+    canvas#previewCanvas { width: 100%; height: 100%; display: block; }
 
-    canvas#previewCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .play-overlay {
-      position: absolute;
-      inset: 0;
+    /* TRANSPORT BAR (00:00/00:10  ▶  🎲) */
+    .transport {
+      height: 40px;
+      padding: 0 14px;
       display: grid;
-      place-items: center;
-      background: rgba(0,0,0,0.18);
-      opacity: 0;
-      transition: opacity 0.2s;
-      pointer-events: none;
-    }
-    .preview-box.paused .play-overlay { opacity: 1; }
-    .play-circle {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(6px);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-
-    .stage-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(0,0,0,0.58);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-    }
-
-    /* TIMELINE SCRUBBER */
-    .scrubber-row {
-      width: 100%;
-      padding: 6px 14px 8px;
-      display: flex;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
       flex-shrink: 0;
     }
-
-    .scrubber-track {
-      flex: 1;
-      height: 5px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .scrubber-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary);
-      border-radius: 999px;
-    }
-
-    /* CAPCUT-STYLE BOTTOM SHEET DRAWER */
-    .sheet {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      border-radius: 18px 18px 0 0;
-      max-height: 46dvh;
-      overflow-y: auto;
-      padding: 12px 14px 14px;
-      flex-shrink: 0;
-      display: none;
-      animation: slideUp 0.18s ease;
-    }
-    .sheet.open { display: block; }
-    @keyframes slideUp {
-      from { transform: translateY(16px); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .sheet-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .sheet-close {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
+    .time-readout {
       font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+    .time-readout span { color: var(--muted); }
+
+    .play-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .transport-right {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .icon-mini {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      opacity: 0.88;
+    }
+    .icon-mini:disabled { opacity: 0.3; }
+
+    /* MULTI-TRACK TIMELINE (TIKTOK / CAPCUT STYLE) */
+    .timeline-area {
+      position: relative;
+      height: 168px;
+      flex-shrink: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .playhead {
+      position: absolute;
+      top: 22px;
+      bottom: 8px;
+      left: 50%;
+      width: 2px;
+      background: #ffffff;
+      z-index: 15;
+      pointer-events: none;
+      box-shadow: 0 0 6px rgba(0,0,0,0.8);
+    }
+
+    .timeline-scroll {
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      position: relative;
+    }
+    .timeline-scroll::-webkit-scrollbar { display: none; }
+
+    .timeline-inner {
+      position: relative;
+      height: 100%;
+      padding-left: 50%;
+      padding-right: 50%;
+      display: inline-flex;
+      flex-direction: column;
+      min-width: 100%;
+    }
+
+    .ruler {
+      height: 22px;
+      position: relative;
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .ruler-mark {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 56px;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    .mute-pill {
+      position: absolute;
+      left: -46px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
       cursor: pointer;
     }
 
-    /* HORIZONTAL FILMSTRIP (CLIPS) */
-    .filmstrip {
+    .tl-clip {
+      height: 52px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid transparent;
+      background: #16161a;
+      display: flex;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .tl-clip.selected {
+      border-color: #ffffff;
+    }
+    .tl-clip-thumbs {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+    .tl-clip-thumbs img {
+      height: 100%;
+      width: 36px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .tl-clip-dur {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      background: rgba(0,0,0,0.68);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .tl-add-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      font-size: 22px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-left: 8px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* AUDIO TRACK BAR */
+    .audio-track-bar {
+      margin-top: 8px;
+      height: 36px;
+      min-width: 220px;
+      background: var(--card);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e4e4eb;
+      padding: 0 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .audio-track-bar.has-audio {
+      background: rgba(0, 200, 255, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+      justify-content: flex-start;
+    }
+
+    /* BOTTOM CONTEXTUAL TOOLBAR (PHOTO-1 & PHOTO-2 STYLE) */
+    .toolbar-wrap {
+      background: var(--bg);
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      flex-shrink: 0;
+    }
+
+    .tool-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
       scrollbar-width: none;
     }
-    .filmstrip::-webkit-scrollbar { display: none; }
+    .tool-strip::-webkit-scrollbar { display: none; }
+    .tool-strip.hidden { display: none; }
 
-    .add-clip-tile {
-      width: 68px;
-      height: 92px;
-      border-radius: 10px;
-      border: 2px dashed var(--primary);
-      background: rgba(0, 200, 255, 0.08);
-      color: var(--primary);
+    .tool-tile {
+      min-width: 64px;
+      height: 62px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
+      font-family: inherit;
       font-size: 11px;
-      font-weight: 700;
-      flex-shrink: 0;
+      font-weight: 600;
       cursor: pointer;
-    }
-
-    .clip-card {
-      position: relative;
-      width: 68px;
-      height: 92px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
       flex-shrink: 0;
-      background: #000;
     }
-    .clip-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .clip-card-num {
+    .tool-tile:active { background: var(--card-active); transform: scale(0.96); }
+    .tool-tile .ico { font-size: 19px; line-height: 1; }
+    .tool-tile.back-tile { min-width: 44px; background: var(--surface); }
+
+    /* SLIDE-UP PANEL FOR TOOLS */
+    .panel {
       position: absolute;
-      top: 4px;
-      left: 4px;
-      background: rgba(0,0,0,0.7);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      display: none;
+      max-height: 55dvh;
+      overflow-y: auto;
+    }
+    .panel.open { display: block; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .panel-head strong { font-size: 14px; }
+    .panel-close {
+      background: var(--card);
+      border: none;
       color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    .clip-card-del {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 20px;
-      height: 20px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: none;
-      background: rgba(255, 59, 92, 0.9);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .clip-card-move {
-      position: absolute;
-      bottom: 4px;
-      left: 4px;
-      right: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .clip-card-move button {
-      background: rgba(0,0,0,0.72);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      font-size: 10px;
-      padding: 2px 5px;
       cursor: pointer;
     }
 
-    /* PILL SELECTORS (CAPCUT STYLE) */
-    .ctrl-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin: 10px 0 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .opt-pill {
-      background: var(--surface-2);
+      background: var(--card);
       border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--muted);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
     .opt-pill.active {
-      background: rgba(0, 200, 255, 0.16);
+      background: rgba(0, 200, 255, 0.18);
       border-color: var(--primary);
       color: var(--primary);
     }
 
-    /* INPUTS */
     input[type="text"], textarea {
       width: 100%;
-      background: var(--surface-2);
+      background: var(--card);
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 9px 11px;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
       font-family: inherit;
       font-size: 13px;
-      outline: none;
       margin-bottom: 8px;
+      outline: none;
     }
     input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
-    textarea { resize: vertical; min-height: 64px; }
-    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    textarea { min-height: 64px; resize: vertical; }
 
-    /* TELEPROMPTER COMPACT */
-    .tp-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+    .btn-full {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-cyan { background: var(--primary); color: var(--primary-text); }
+    .btn-dark { background: var(--card); color: #fff; border: 1px solid var(--border); }
+
+    .tp-card {
+      background: var(--card);
+      border-radius: 10px;
       padding: 10px;
       margin-bottom: 10px;
     }
-    .tp-item {
+    .tp-row {
       font-size: 13px;
       font-weight: 700;
       padding: 6px 8px;
@@ -401,51 +438,14 @@
       margin-bottom: 4px;
       border: 1px solid transparent;
     }
-    .tp-item small {
-      display: block;
-      font-size: 9px;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-    }
-    .tp-item.active {
-      background: rgba(0, 200, 255, 0.15);
-      border-color: var(--primary);
-    }
-
-    /* BOTTOM DOCK (CAPCUT / TIKTOK TOOLBAR) */
-    .dock {
-      height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      flex-shrink: 0;
-      z-index: 30;
-    }
-
-    .dock-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .dock-btn .ico { font-size: 19px; line-height: 1; }
-    .dock-btn.active { color: var(--primary); }
+    .tp-row small { display: block; font-size: 9px; color: var(--muted); }
+    .tp-row.active { background: rgba(0, 200, 255, 0.16); border-color: var(--primary); }
 
     /* EXPORT MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0,0,0,0.82);
       backdrop-filter: blur(8px);
       display: none;
       place-items: center;
@@ -459,32 +459,20 @@
       border-radius: 18px;
       padding: 20px;
       width: 100%;
-      max-width: 340px;
+      max-width: 330px;
       text-align: center;
     }
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 14px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary);
-      transition: width 0.12s;
-    }
+    .prog-bar { height: 7px; background: var(--card); border-radius: 999px; overflow: hidden; margin: 14px 0; }
+    .prog-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.12s; }
 
     .toast {
       position: fixed;
-      top: 62px;
+      top: 58px;
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      background: var(--text);
-      color: var(--bg);
-      padding: 8px 15px;
+      transform: translateX(-50%) translateY(-8px);
+      background: #fff;
+      color: #000;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -495,193 +483,161 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .rec-dot {
-      display: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--danger);
-      animation: pulse 1s infinite;
-    }
-    .rec-dot.active { display: inline-block; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
   </style>
 </head>
 <body>
 
 <div id="videoBin" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;left:-9999px;"></div>
 <input type="file" id="clipInput" accept="video/*" multiple hidden />
+<input type="file" id="replaceInput" accept="video/*" hidden />
 <input type="file" id="audioInput" accept="audio/*" hidden />
 
-<div class="studio-shell">
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <div class="brand">
-      <img src="logo.png" alt="Halo Studio" class="brand-logo" />
-      <span class="brand-title">Halo Studio</span>
+<div class="app">
+  <!-- TOP 9:16 PREVIEW -->
+  <div class="preview-stage">
+    <div class="top-left-btn">
+      <img src="logo.png" alt="Halo Studio" />
+      <span>Halo Studio</span>
     </div>
-    <div class="topbar-actions">
-      <button class="pill-btn btn-ghost" id="btnRandomize" disabled>🎲 Acak</button>
-      <button class="pill-btn btn-export" id="btnExport" disabled>Export</button>
-    </div>
-  </header>
+    <button class="top-right-btn" id="btnExport" title="Export Video" disabled>→</button>
 
-  <!-- LIVE 9:16 PREVIEW STAGE -->
-  <main class="stage">
-    <div class="preview-box paused" id="previewBox">
+    <div class="preview-frame" id="previewFrame">
       <canvas id="previewCanvas" width="540" height="960"></canvas>
-      <div class="stage-badge" id="stageBadge">9:16 • 0 Klip</div>
-      <div class="play-overlay"><div class="play-circle" id="playIcon">▶</div></div>
     </div>
-  </main>
-
-  <!-- SCRUBBER -->
-  <div class="scrubber-row">
-    <span id="timeCurrent">0.0s</span>
-    <div class="scrubber-track" id="scrubberTrack">
-      <div class="scrubber-fill" id="scrubberFill"></div>
-    </div>
-    <span id="timeTotal">0.0s</span>
   </div>
 
-  <!-- SHEET 1: KLIP -->
-  <section class="sheet open" id="sheet-clips">
-    <div class="sheet-head">
-      <span class="sheet-title">🎬 Klip Video (Maks. 5)</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button class="pill-btn btn-ghost" id="btnShuffle" style="padding:4px 10px; font-size:11px;" disabled>🔀 Acak Urutan</button>
-        <button class="sheet-close" data-close>✕</button>
-      </div>
+  <!-- TRANSPORT BAR -->
+  <div class="transport">
+    <div class="time-readout"><b id="timeNow">00:00</b> <span>/ <span id="timeMax">00:00</span></span></div>
+    <button class="play-btn" id="btnPlay">▶</button>
+    <div class="transport-right">
+      <button class="icon-mini" id="btnSafeZoneTop" title="Safe Zone">📐</button>
+      <button class="icon-mini" id="btnMagicTop" title="Sulap / Acak Variasi" disabled>🎲</button>
     </div>
-    <div class="filmstrip" id="filmstrip">
-      <div class="add-clip-tile" id="btnAddClip">
-        <span style="font-size:22px;">＋</span>
-        <span>Tambah</span>
-      </div>
-    </div>
-    <div class="ctrl-label"><span>Potong Otomatis per Klip (Auto-Trim)</span></div>
-    <div class="pill-row" id="trimPills">
-      <button class="opt-pill" data-trim="2">2 detik</button>
-      <button class="opt-pill active" data-trim="3">3 detik</button>
-      <button class="opt-pill" data-trim="4">4 detik</button>
-      <button class="opt-pill" data-trim="0">Full Asli</button>
-    </div>
-  </section>
+  </div>
 
-  <!-- SHEET 2: TEKS -->
-  <section class="sheet" id="sheet-text">
-    <div class="sheet-head">
-      <span class="sheet-title">Aa Teks & Hook</span>
-      <button class="sheet-close" data-close>✕</button>
+  <!-- MULTI-TRACK TIMELINE -->
+  <div class="timeline-area">
+    <div class="playhead"></div>
+    <div class="timeline-scroll" id="timelineScroll">
+      <div class="timeline-inner" id="timelineInner">
+        <div class="ruler" id="ruler"></div>
+        <div class="track-row" id="videoTrack">
+          <button class="mute-pill" id="btnMuteOrig" title="Suara Asli Video">🔇</button>
+          <button class="tl-add-btn" id="btnAddClip" title="Tambah Klip">＋</button>
+        </div>
+        <div class="audio-track-bar" id="audioTrackBar">♪ Tambah suara</div>
+      </div>
     </div>
+  </div>
+
+  <!-- BOTTOM TOOLBAR: MAIN MENU (PHOTO-2) -->
+  <div class="toolbar-wrap">
+    <div class="tool-strip" id="mainToolbar">
+      <button class="tool-tile" id="toolEdit"><span class="ico">✂️</span><span>Edit</span></button>
+      <button class="tool-tile" data-panel="audio"><span class="ico">🎵</span><span>Suara</span></button>
+      <button class="tool-tile" data-panel="text"><span class="ico">Aa</span><span>Teks</span></button>
+      <button class="tool-tile" data-panel="fx"><span class="ico">✨</span><span>Efek</span></button>
+      <button class="tool-tile" id="toolMagic"><span class="ico">🪄</span><span>Sulap</span></button>
+    </div>
+
+    <!-- BOTTOM TOOLBAR: EDIT SUB-MENU (PHOTO-1) -->
+    <div class="tool-strip hidden" id="editToolbar">
+      <button class="tool-tile back-tile" id="btnBackMain"><span class="ico">⌄</span></button>
+      <button class="tool-tile" id="actSplit"><span class="ico">✂️</span><span>Pisah</span></button>
+      <button class="tool-tile" id="actReplace"><span class="ico">🔄</span><span>Ganti</span></button>
+      <button class="tool-tile" id="actDelete"><span class="ico">🗑️</span><span>Hapus</span></button>
+      <button class="tool-tile" data-panel="speed"><span class="ico">⏱️</span><span>Kecepatan</span></button>
+      <button class="tool-tile" data-panel="trim"><span class="ico">📐</span><span>Pangkas</span></button>
+    </div>
+  </div>
+
+  <!-- SLIDE-UP PANEL: TEKS -->
+  <div class="panel" id="panel-text">
+    <div class="panel-head"><strong>Aa Teks & Hook</strong><button class="panel-close" data-close>✕</button></div>
     <input type="text" id="txtHook" value="Nyesel baru tahu barang ini! 😱" placeholder="Hook (0–3 detik awal)" />
-    <input type="text" id="txtMid" value="Praktis dipakai harian, lagi promo hari ini ✨" placeholder="Info Tengah (Keunggulan / Harga)" />
-    <input type="text" id="txtCta" value="Cek keranjang kuning mumpung stok ada! 👇" placeholder="CTA Akhir (3 detik terakhir)" />
-
-    <div class="ctrl-label"><span>Gaya Teks</span></div>
+    <input type="text" id="txtMid" value="Praktis dipakai harian, lagi promo ✨" placeholder="Info Tengah" />
+    <input type="text" id="txtCta" value="Cek keranjang kuning mumpung ada! 👇" placeholder="CTA Akhir" />
     <div class="pill-row" id="stylePills">
       <button class="opt-pill active" data-style="outline">TikTok Bersih</button>
       <button class="opt-pill" data-style="yellow">Kuning Viral</button>
       <button class="opt-pill" data-style="box">Kotak Hitam</button>
     </div>
-
-    <div class="ctrl-label"><span>Posisi Teks</span></div>
     <div class="pill-row" id="posPills">
       <button class="opt-pill active" data-pos="top">Atas (Aman)</button>
       <button class="opt-pill" data-pos="middle">Tengah</button>
       <button class="opt-pill" data-pos="bottom">Bawah</button>
     </div>
-
-    <div class="ctrl-label"><span>Daftar Hook Acak (untuk tombol 🎲 Acak)</span></div>
     <textarea id="hookBank">Nyesel baru tahu barang ini! 😱
 Jangan beli sebelum lihat video ini!
 Spill barang viral yang bikin hidup lebih gampang ✨
-Harga segini tapi kualitasnya sebagus ini?! 🤯
-Yang sering kehabisan, stoknya baru restock nih!</textarea>
-  </section>
+Harga segini tapi kualitasnya sebagus ini?! 🤯</textarea>
+  </div>
 
-  <!-- SHEET 3: SUARA -->
-  <section class="sheet" id="sheet-audio">
-    <div class="sheet-head">
-      <span class="sheet-title">🎵 Rekam Suara & Audio</span>
-      <button class="sheet-close" data-close>✕</button>
+  <!-- SLIDE-UP PANEL: SUARA + TELEPROMPTER -->
+  <div class="panel" id="panel-audio">
+    <div class="panel-head"><strong>🎵 Suara & Teleprompter</strong><button class="panel-close" data-close>✕</button></div>
+    <div class="tp-card">
+      <div class="tp-row" id="tpHook"><small>1. HOOK</small><div id="tpHookTxt"></div></div>
+      <div class="tp-row" id="tpMid"><small>2. INFO</small><div id="tpMidTxt"></div></div>
+      <div class="tp-row" id="tpCta"><small>3. CTA</small><div id="tpCtaTxt"></div></div>
     </div>
-
-    <div class="tp-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:11px; font-weight:800; color:var(--primary);">📜 TELEPROMPTER (TINGGAL BACA)</span>
-        <span style="font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
-          <i class="rec-dot" id="recDot"></i><span id="recTime">0.0s</span>
-        </span>
-      </div>
-      <div class="tp-item" id="tpHook"><small>HOOK</small><div id="tpHookTxt"></div></div>
-      <div class="tp-item" id="tpMid"><small>INFO</small><div id="tpMidTxt"></div></div>
-      <div class="tp-item" id="tpCta"><small>CTA</small><div id="tpCtaTxt"></div></div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="pill-btn btn-export" id="btnRecord" style="flex:1; justify-content:center;">🎙️ Mulai Rekam</button>
-        <button class="pill-btn btn-ghost" id="btnUploadAudio">📁 Upload MP3</button>
-      </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+      <button class="btn-full btn-cyan" id="btnRecord">🎙️ Rekam Suara</button>
+      <button class="btn-full btn-dark" id="btnUploadAudio">📁 Upload MP3</button>
     </div>
+    <button class="btn-full btn-dark" id="btnRemoveAudio" style="display:none; color:#ff5c77;">🗑️ Hapus Suara</button>
+  </div>
 
-    <div id="voStatusRow" style="display:none; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
-      <span id="voName" style="font-weight:700; color:var(--primary);"></span>
-      <button class="pill-btn btn-ghost" id="btnRemoveAudio" style="padding:4px 9px; font-size:11px;">Hapus</button>
-    </div>
-
-    <div class="ctrl-label"><span>Volume Suara Asli Video</span><span id="volOrigVal">0% (Mute)</span></div>
-    <input type="range" id="volOriginal" min="0" max="100" value="0" />
-  </section>
-
-  <!-- SHEET 4: GAYA / AUTO-EDIT -->
-  <section class="sheet" id="sheet-style">
-    <div class="sheet-head">
-      <span class="sheet-title">✨ Auto-Edit & Export</span>
-      <button class="sheet-close" data-close>✕</button>
-    </div>
-
-    <div class="ctrl-label"><span>Kecepatan Video</span></div>
-    <div class="pill-row" id="speedPills">
-      <button class="opt-pill" data-speed="1">1.0x</button>
-      <button class="opt-pill active" data-speed="1.05">1.05x</button>
-      <button class="opt-pill" data-speed="1.15">1.15x</button>
-      <button class="opt-pill" data-speed="1.25">1.25x</button>
-    </div>
-
-    <div class="ctrl-label"><span>Efek Otomatis</span></div>
+  <!-- SLIDE-UP PANEL: EFEK -->
+  <div class="panel" id="panel-fx">
+    <div class="panel-head"><strong>✨ Efek & Kualitas</strong><button class="panel-close" data-close>✕</button></div>
     <div class="pill-row">
-      <button class="opt-pill active" id="toggleZoom">🔍 Zoom Dinamis</button>
-      <button class="opt-pill active" id="toggleAntiDup">🛡️ Anti-Duplikat</button>
-      <button class="opt-pill" id="toggleMirror">🪞 Mirror</button>
-      <button class="opt-pill" id="toggleSafeZone">📐 Safe Zone</button>
+      <button class="opt-pill active" id="fxZoom">🔍 Zoom Dinamis</button>
+      <button class="opt-pill active" id="fxAntiDup">🛡️ Anti-Duplikat</button>
+      <button class="opt-pill" id="fxMirror">🪞 Mirror</button>
+      <button class="opt-pill" id="fxSafe">📐 Safe Zone</button>
     </div>
-
-    <div class="ctrl-label"><span>Resolusi Export</span></div>
     <div class="pill-row" id="resPills">
       <button class="opt-pill active" data-res="720">720p HD (Mulus di HP)</button>
       <button class="opt-pill" data-res="1080">1080p Full HD</button>
     </div>
-  </section>
+  </div>
 
-  <!-- CAPCUT/TIKTOK BOTTOM DOCK -->
-  <nav class="dock">
-    <button class="dock-btn active" data-sheet="clips"><span class="ico">🎬</span><span>Klip</span></button>
-    <button class="dock-btn" data-sheet="text"><span class="ico">Aa</span><span>Teks</span></button>
-    <button class="dock-btn" data-sheet="audio"><span class="ico">🎵</span><span>Suara</span></button>
-    <button class="dock-btn" data-sheet="style"><span class="ico">✨</span><span>Gaya</span></button>
-  </nav>
+  <!-- SLIDE-UP PANEL: KECEPATAN -->
+  <div class="panel" id="panel-speed">
+    <div class="panel-head"><strong>⏱️ Kecepatan Klip</strong><button class="panel-close" data-close>✕</button></div>
+    <div class="pill-row" id="speedPills">
+      <button class="opt-pill" data-speed="1">1.0x Normal</button>
+      <button class="opt-pill active" data-speed="1.05">1.05x</button>
+      <button class="opt-pill" data-speed="1.15">1.15x</button>
+      <button class="opt-pill" data-speed="1.25">1.25x</button>
+      <button class="opt-pill" data-speed="1.5">1.5x</button>
+    </div>
+  </div>
+
+  <!-- SLIDE-UP PANEL: PANGKAS -->
+  <div class="panel" id="panel-trim">
+    <div class="panel-head"><strong>📐 Pangkas Durasi Klip</strong><button class="panel-close" data-close>✕</button></div>
+    <div class="pill-row" id="trimPills">
+      <button class="opt-pill" data-trim="2">2 detik</button>
+      <button class="opt-pill active" data-trim="3">3 detik</button>
+      <button class="opt-pill" data-trim="4">4 detik</button>
+      <button class="opt-pill" data-trim="6">6 detik</button>
+      <button class="opt-pill" data-trim="0">Full Asli</button>
+    </div>
+  </div>
 </div>
 
 <!-- EXPORT MODAL -->
 <div class="modal-backdrop" id="exportModal">
   <div class="modal">
-    <h3 id="exportTitle" style="font-size:16px;">Merakit Video 9:16...</h3>
-    <p id="exportSub" style="font-size:12px; color:var(--text-muted); margin-top:4px;">Jangan tutup layar sampai selesai.</p>
-    <div class="progress-bar"><div class="progress-fill" id="exportProgress"></div></div>
+    <h3 id="exportTitle" style="font-size:15px;">Merakit Video 9:16...</h3>
+    <div class="prog-bar"><div class="prog-fill" id="exportProg"></div></div>
     <div id="exportPct" style="font-size:13px; font-weight:800; color:var(--primary);">0%</div>
-    <div id="exportDoneActions" style="display:none; margin-top:14px; gap:8px; flex-direction:column;">
-      <a id="downloadLink" class="pill-btn btn-export" style="justify-content:center; padding:11px; text-decoration:none;" download="halo-studio.mp4">⬇️ Simpan Video ke HP</a>
-      <button class="pill-btn btn-ghost" id="btnCloseModal" style="justify-content:center; padding:9px;">Tutup</button>
+    <div id="exportActions" style="display:none; margin-top:14px; gap:8px; flex-direction:column;">
+      <a id="downloadLink" class="btn-full btn-cyan" style="text-decoration:none;" download="halo-studio.mp4">⬇️ Simpan Video ke HP</a>
+      <button class="btn-full btn-dark" id="btnCloseExport">Tutup</button>
     </div>
   </div>
 </div>
@@ -693,23 +649,26 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
   const $ = (id) => document.getElementById(id);
   const canvas = $('previewCanvas');
   const ctx = canvas.getContext('2d');
+  const PX_PER_SEC = 44;
 
   const state = {
-    clips: [],
+    // Each segment: { id, videoEl, url, name, thumb, trimStart, trimDur, speed, zoomDir }
+    segments: [],
+    selectedIdx: -1,
     audioFile: null,
     audioUrl: null,
     audioEl: null,
+    origMuted: true,
     isPlaying: false,
     isExporting: false,
     currentTime: 0,
     totalDuration: 0,
-    segments: [],
     rafId: null,
     lastTick: 0,
-    activeSegIdx: -1,
-    // Options
-    trimSec: 3,
-    speed: 1.05,
+    activePlayIdx: -1,
+    // Global options
+    defaultTrim: 3,
+    defaultSpeed: 1.05,
     txtStyle: 'outline',
     txtPos: 'top',
     kenBurns: true,
@@ -724,198 +683,371 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove('show'), 2200);
+    t._t = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
-  // ===== DOCK & SHEETS =====
-  function openSheet(name) {
-    const target = $('sheet-' + name);
-    const alreadyOpen = target.classList.contains('open');
-    document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
-    document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
-    if (!alreadyOpen) {
-      target.classList.add('open');
-      document.querySelector(`.dock-btn[data-sheet="${name}"]`).classList.add('active');
+  function fmtTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+
+  // ===== PANELS & TOOLBARS =====
+  function closePanels() {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+  }
+  function openPanel(name) {
+    closePanels();
+    const p = $('panel-' + name);
+    if (p) p.classList.add('open');
+  }
+  document.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => openPanel(b.dataset.panel)));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closePanels));
+
+  function setEditMode(idx) {
+    if (idx < 0 || idx >= state.segments.length) {
+      state.selectedIdx = -1;
+      $('mainToolbar').classList.remove('hidden');
+      $('editToolbar').classList.add('hidden');
+    } else {
+      state.selectedIdx = idx;
+      $('mainToolbar').classList.add('hidden');
+      $('editToolbar').classList.remove('hidden');
     }
-  }
-  document.querySelectorAll('.dock-btn').forEach(btn => {
-    btn.addEventListener('click', () => openSheet(btn.dataset.sheet));
-  });
-  document.querySelectorAll('[data-close]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
-      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
-    });
-  });
-
-  // ===== PILL GROUPS =====
-  function bindPills(containerId, attr, onSelect) {
-    const wrap = $(containerId);
-    wrap.querySelectorAll('.opt-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        wrap.querySelectorAll('.opt-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        onSelect(btn.dataset[attr]);
-      });
-    });
-  }
-  bindPills('trimPills', 'trim', (v) => { state.trimSec = Number(v); stopPlayback(); rebuildTimeline(); renderFrame(); });
-  bindPills('stylePills', 'style', (v) => { state.txtStyle = v; renderFrame(); });
-  bindPills('posPills', 'pos', (v) => { state.txtPos = v; renderFrame(); });
-  bindPills('speedPills', 'speed', (v) => { state.speed = Number(v); stopPlayback(); rebuildTimeline(); renderFrame(); });
-  bindPills('resPills', 'res', (v) => { state.exportRes = Number(v); });
-
-  $('toggleZoom').addEventListener('click', (e) => { state.kenBurns = !state.kenBurns; e.currentTarget.classList.toggle('active', state.kenBurns); renderFrame(); });
-  $('toggleAntiDup').addEventListener('click', (e) => { state.antiDup = !state.antiDup; e.currentTarget.classList.toggle('active', state.antiDup); });
-  $('toggleMirror').addEventListener('click', (e) => { state.mirror = !state.mirror; e.currentTarget.classList.toggle('active', state.mirror); renderFrame(); });
-  $('toggleSafeZone').addEventListener('click', (e) => { state.safeZone = !state.safeZone; e.currentTarget.classList.toggle('active', state.safeZone); renderFrame(); });
-
-  // ===== UPLOAD CLIPS =====
-  $('btnAddClip').addEventListener('click', () => $('clipInput').click());
-  $('clipInput').addEventListener('change', (e) => {
-    handleClipFiles(e.target.files);
-    e.target.value = '';
-  });
-
-  function makeFallbackThumb() {
-    const tc = document.createElement('canvas');
-    tc.width = 90; tc.height = 128;
-    const c = tc.getContext('2d');
-    c.fillStyle = '#0c1626'; c.fillRect(0,0,90,128);
-    c.fillStyle = '#00c8ff'; c.font = 'bold 26px sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('▶', 45, 64);
-    return tc.toDataURL('image/jpeg', 0.7);
+    renderTimeline();
   }
 
-  function loadVideoClip(file) {
+  $('toolEdit').addEventListener('click', () => {
+    if (!state.segments.length) return $('clipInput').click();
+    const cur = getSegmentAt(state.currentTime);
+    setEditMode(cur >= 0 ? cur : 0);
+  });
+  $('btnBackMain').addEventListener('click', () => { closePanels(); setEditMode(-1); });
+
+  // ===== LOAD VIDEO (MOBILE SAFE) =====
+  function makeThumbFallback() {
+    const c = document.createElement('canvas'); c.width = 72; c.height = 104;
+    const g = c.getContext('2d'); g.fillStyle = '#141418'; g.fillRect(0,0,72,104);
+    g.fillStyle = '#00c8ff'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('▶', 36, 52);
+    return c.toDataURL('image/jpeg', 0.7);
+  }
+
+  function loadVideoFile(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
       const v = document.createElement('video');
-      v.src = url;
-      v.muted = true;
-      v.defaultMuted = true;
-      v.playsInline = true;
-      v.setAttribute('playsinline', '');
-      v.setAttribute('webkit-playsinline', '');
+      v.src = url; v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
       v.preload = 'auto';
       $('videoBin').appendChild(v);
 
       let done = false;
       const finish = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        let thumb = makeFallbackThumb();
+        if (done) return; done = true; clearTimeout(timer);
+        let thumb = makeThumbFallback();
         if (v.readyState >= 2 && v.videoWidth > 0) {
           try {
-            const tc = document.createElement('canvas');
-            tc.width = 90; tc.height = 128;
-            drawCover(tc.getContext('2d'), v, 90, 128, 1, false);
-            thumb = tc.toDataURL('image/jpeg', 0.7);
+            const c = document.createElement('canvas'); c.width = 72; c.height = 104;
+            drawCover(c.getContext('2d'), v, 72, 104, 1, false);
+            thumb = c.toDataURL('image/jpeg', 0.7);
           } catch (_) {}
+        }
+        const rawDur = isFinite(v.duration) && v.duration > 0 ? v.duration : 5;
+        const spd = state.defaultSpeed;
+        let trimStart = 0, trimDur = rawDur;
+        if (state.defaultTrim > 0 && rawDur > state.defaultTrim * spd) {
+          trimDur = state.defaultTrim * spd;
+          trimStart = Math.max(0, (rawDur - trimDur) * 0.35);
         }
         resolve({
           id: Math.random().toString(36).slice(2, 9),
-          file, url, name: file.name || 'video.mp4',
-          duration: isFinite(v.duration) && v.duration > 0 ? v.duration : 5,
-          thumb, videoEl: v
+          videoEl: v, url, name: file.name || 'clip.mp4',
+          rawDur, thumb, trimStart, trimDur, speed: spd,
+          zoomDir: state.segments.length % 2 === 0 ? 1 : -1
         });
       };
-
       const timer = setTimeout(finish, 2500);
-      v.onloadedmetadata = () => {
-        try { v.currentTime = Math.min(0.25, (v.duration || 5) / 4); } catch (_) { finish(); }
-      };
-      v.onloadeddata = () => { if (v.readyState >= 2) setTimeout(finish, 220); };
+      v.onloadedmetadata = () => { try { v.currentTime = Math.min(0.25, (v.duration || 5) / 4); } catch (_) { finish(); } };
+      v.onloadeddata = () => { if (v.readyState >= 2) setTimeout(finish, 200); };
       v.onseeked = finish;
-      v.onerror = () => {
-        if (!done) { done = true; clearTimeout(timer); v.remove(); URL.revokeObjectURL(url); reject(); }
-      };
+      v.onerror = () => { if (!done) { done = true; clearTimeout(timer); v.remove(); URL.revokeObjectURL(url); reject(); } };
       v.load();
     });
   }
 
-  async function handleClipFiles(fileList) {
-    const isVid = (f) => (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(f.name || '') || !f.type;
-    const files = Array.from(fileList || []).filter(isVid);
-    if (!files.length) return toast('Pilih file video (.mp4 / .mov)');
-    const rem = 5 - state.clips.length;
-    if (rem <= 0) return toast('Maksimal 5 klip!');
+  $('btnAddClip').addEventListener('click', () => $('clipInput').click());
+  $('clipInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
     toast('Memuat klip...');
-    for (const f of files.slice(0, rem)) {
-      try { state.clips.push(await loadVideoClip(f)); } catch (_) { toast('Gagal memuat video'); }
+    for (const f of files.slice(0, 6 - state.segments.length)) {
+      try { state.segments.push(await loadVideoFile(f)); } catch (_) { toast('Gagal memuat video'); }
     }
-    rebuildTimeline();
-    renderFilmstrip();
+    recalcTimeline();
+    renderTimeline();
     renderFrame();
-    if (state.clips.length) toast(`${state.clips.length} klip siap!`);
-  }
+  });
 
-  function renderFilmstrip() {
-    const strip = $('filmstrip');
-    const addTile = $('btnAddClip');
-    strip.innerHTML = '';
-    strip.appendChild(addTile);
-
-    const has = state.clips.length > 0;
+  // ===== TIMELINE CALC & RENDER =====
+  function recalcTimeline() {
+    let cur = 0;
+    state.segments.forEach(s => {
+      s.outStart = cur;
+      s.outDur = s.trimDur / s.speed;
+      s.outEnd = cur + s.outDur;
+      cur = s.outEnd;
+    });
+    state.totalDuration = cur;
+    state.currentTime = Math.min(state.currentTime, cur);
+    $('timeMax').textContent = fmtTime(cur);
+    const has = state.segments.length > 0;
     $('btnExport').disabled = !has;
-    $('btnRandomize').disabled = !has;
-    $('btnShuffle').disabled = state.clips.length < 2;
+    $('btnMagicTop').disabled = !has;
+  }
 
-    state.clips.forEach((c, i) => {
-      const card = document.createElement('div');
-      card.className = 'clip-card';
-      card.innerHTML = `
-        <img src="${c.thumb}" alt="clip" />
-        <span class="clip-card-num">${i + 1}</span>
-        <button class="clip-card-del" data-del="${i}">✕</button>
-        <div class="clip-card-move">
-          <button data-mv="-1" data-i="${i}" ${i===0?'style="visibility:hidden"':''}>◀</button>
-          <button data-mv="1" data-i="${i}" ${i===state.clips.length-1?'style="visibility:hidden"':''}>▶</button>
-        </div>
-      `;
-      strip.appendChild(card);
+  function getSegmentAt(t) {
+    const idx = state.segments.findIndex(s => t >= s.outStart && t < s.outEnd);
+    return idx >= 0 ? idx : state.segments.length - 1;
+  }
+
+  function renderTimeline() {
+    // Ruler
+    const ruler = $('ruler');
+    ruler.innerHTML = '';
+    const totalW = Math.max(240, Math.ceil(state.totalDuration * PX_PER_SEC));
+    ruler.style.width = totalW + 'px';
+    for (let s = 0; s <= Math.ceil(state.totalDuration) + 2; s += 2) {
+      const m = document.createElement('span');
+      m.className = 'ruler-mark';
+      m.style.left = (s * PX_PER_SEC) + 'px';
+      m.textContent = fmtTime(s);
+      ruler.appendChild(m);
+    }
+
+    // Video track
+    const track = $('videoTrack');
+    const muteBtn = $('btnMuteOrig');
+    const addBtn = $('btnAddClip');
+    track.innerHTML = '';
+    track.appendChild(muteBtn);
+
+    state.segments.forEach((seg, i) => {
+      const w = Math.max(44, Math.round(seg.outDur * PX_PER_SEC));
+      const el = document.createElement('div');
+      el.className = 'tl-clip' + (i === state.selectedIdx ? ' selected' : '');
+      el.style.width = w + 'px';
+      const count = Math.max(1, Math.ceil(w / 36));
+      let imgs = '';
+      for (let k = 0; k < count; k++) imgs += `<img src="${seg.thumb}" />`;
+      el.innerHTML = `<div class="tl-clip-thumbs">${imgs}</div><span class="tl-clip-dur">${seg.outDur.toFixed(1)}s</span>`;
+      el.addEventListener('click', () => setEditMode(i));
+      track.appendChild(el);
     });
+    track.appendChild(addBtn);
 
-    strip.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-      const idx = Number(b.dataset.del);
-      stopPlayback();
-      state.clips[idx].videoEl.remove();
-      URL.revokeObjectURL(state.clips[idx].url);
-      state.clips.splice(idx, 1);
-      rebuildTimeline(); renderFilmstrip(); renderFrame();
-    }));
+    // Audio bar width
+    $('audioTrackBar').style.width = Math.max(220, Math.round(state.totalDuration * PX_PER_SEC)) + 'px';
+  }
 
-    strip.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => {
-      const idx = Number(b.dataset.i);
-      const dir = Number(b.dataset.mv);
-      const nxt = idx + dir;
-      if (nxt < 0 || nxt >= state.clips.length) return;
-      stopPlayback();
-      [state.clips[idx], state.clips[nxt]] = [state.clips[nxt], state.clips[idx]];
-      rebuildTimeline(); renderFilmstrip(); renderFrame();
+  // Timeline scroll -> scrub playhead
+  let ignoreScroll = false;
+  $('timelineScroll').addEventListener('scroll', () => {
+    if (ignoreScroll || state.isPlaying || !state.totalDuration) return;
+    const t = Math.max(0, Math.min(state.totalDuration, $('timelineScroll').scrollLeft / PX_PER_SEC));
+    state.currentTime = t;
+    state.activePlayIdx = -1;
+    syncPreview(t, false);
+    renderFrame();
+  });
+
+  function syncScrollToTime(t) {
+    ignoreScroll = true;
+    $('timelineScroll').scrollLeft = t * PX_PER_SEC;
+    requestAnimationFrame(() => { ignoreScroll = false; });
+  }
+
+  // ===== EDIT ACTIONS (PISAH, GANTI, HAPUS, KECEPATAN, PANGKAS) =====
+  $('actSplit').addEventListener('click', () => {
+    const idx = state.selectedIdx >= 0 ? state.selectedIdx : getSegmentAt(state.currentTime);
+    if (idx < 0) return;
+    const seg = state.segments[idx];
+    const rel = (state.currentTime - seg.outStart) * seg.speed;
+    if (rel < 0.4 || seg.trimDur - rel < 0.4) return toast('Geser garis putih ke tengah klip untuk pisah');
+    stopPlayback();
+    const copy = { ...seg, id: Math.random().toString(36).slice(2,9), trimStart: seg.trimStart + rel, trimDur: seg.trimDur - rel };
+    seg.trimDur = rel;
+    state.segments.splice(idx + 1, 0, copy);
+    recalcTimeline(); renderTimeline(); renderFrame();
+    toast('✂️ Klip dipisah!');
+  });
+
+  $('actReplace').addEventListener('click', () => {
+    if (state.selectedIdx < 0) return;
+    $('replaceInput').click();
+  });
+  $('replaceInput').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || state.selectedIdx < 0) return;
+    stopPlayback();
+    try {
+      const neo = await loadVideoFile(f);
+      state.segments[state.selectedIdx] = neo;
+      recalcTimeline(); renderTimeline(); renderFrame();
+      toast('🔄 Klip diganti!');
+    } catch (_) { toast('Gagal mengganti klip'); }
+  });
+
+  $('actDelete').addEventListener('click', () => {
+    if (state.selectedIdx < 0) return;
+    stopPlayback();
+    state.segments.splice(state.selectedIdx, 1);
+    recalcTimeline();
+    setEditMode(-1);
+    renderFrame();
+    toast('🗑️ Klip dihapus');
+  });
+
+  function bindPills(id, attr, cb) {
+    $(id).querySelectorAll('.opt-pill').forEach(b => b.addEventListener('click', () => {
+      $(id).querySelectorAll('.opt-pill').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      cb(b.dataset[attr]);
     }));
   }
 
-  // ===== TIMELINE =====
-  function rebuildTimeline() {
-    let cursor = 0;
-    state.segments = state.clips.map((clip, i) => {
-      let trimStart = 0, trimDur = clip.duration;
-      if (state.trimSec > 0 && clip.duration > state.trimSec * state.speed) {
-        trimDur = state.trimSec * state.speed;
-        trimStart = Math.max(0, (clip.duration - trimDur) * 0.35);
+  bindPills('speedPills', 'speed', (v) => {
+    const spd = Number(v);
+    stopPlayback();
+    if (state.selectedIdx >= 0) state.segments[state.selectedIdx].speed = spd;
+    else { state.defaultSpeed = spd; state.segments.forEach(s => s.speed = spd); }
+    recalcTimeline(); renderTimeline(); renderFrame();
+  });
+
+  bindPills('trimPills', 'trim', (v) => {
+    const sec = Number(v);
+    stopPlayback();
+    const apply = (s) => {
+      if (sec === 0) { s.trimStart = 0; s.trimDur = s.rawDur; }
+      else {
+        const d = Math.min(s.rawDur, sec * s.speed);
+        s.trimDur = d;
+        s.trimStart = Math.max(0, (s.rawDur - d) * 0.35);
       }
-      const outDur = trimDur / state.speed;
-      const seg = { clip, trimStart, trimDur, outStart: cursor, outEnd: cursor + outDur, speed: state.speed, zoomDir: i % 2 === 0 ? 1 : -1 };
-      cursor += outDur;
-      return seg;
-    });
-    state.totalDuration = cursor;
-    state.currentTime = Math.min(state.currentTime, cursor);
-    $('timeTotal').textContent = cursor.toFixed(1) + 's';
-    $('stageBadge').textContent = state.clips.length ? `${state.clips.length} Klip • ${cursor.toFixed(1)}s` : '9:16 • 0 Klip';
+    };
+    if (state.selectedIdx >= 0) apply(state.segments[state.selectedIdx]);
+    else { state.defaultTrim = sec; state.segments.forEach(apply); }
+    recalcTimeline(); renderTimeline(); renderFrame();
+  });
+
+  bindPills('stylePills', 'style', (v) => { state.txtStyle = v; renderFrame(); });
+  bindPills('posPills', 'pos', (v) => { state.txtPos = v; renderFrame(); });
+  bindPills('resPills', 'res', (v) => { state.exportRes = Number(v); });
+
+  $('fxZoom').addEventListener('click', (e) => { state.kenBurns = !state.kenBurns; e.currentTarget.classList.toggle('active', state.kenBurns); renderFrame(); });
+  $('fxAntiDup').addEventListener('click', (e) => { state.antiDup = !state.antiDup; e.currentTarget.classList.toggle('active', state.antiDup); });
+  $('fxMirror').addEventListener('click', (e) => { state.mirror = !state.mirror; e.currentTarget.classList.toggle('active', state.mirror); renderFrame(); });
+  $('fxSafe').addEventListener('click', (e) => { state.safeZone = !state.safeZone; e.currentTarget.classList.toggle('active', state.safeZone); renderFrame(); });
+  $('btnSafeZoneTop').addEventListener('click', () => { state.safeZone = !state.safeZone; $('fxSafe').classList.toggle('active', state.safeZone); renderFrame(); });
+
+  $('btnMuteOrig').addEventListener('click', () => {
+    state.origMuted = !state.origMuted;
+    $('btnMuteOrig').textContent = state.origMuted ? '🔇' : '🔊';
+    toast(state.origMuted ? 'Suara asli video dimatikan' : 'Suara asli video aktif');
+  });
+
+  // ===== SULAP / ACAK VARIASI =====
+  function doMagic() {
+    if (!state.segments.length) return toast('Tambah klip dulu!');
+    stopPlayback();
+    for (let i = state.segments.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [state.segments[i], state.segments[j]] = [state.segments[j], state.segments[i]];
+    }
+    const hooks = $('hookBank').value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (hooks.length) $('txtHook').value = hooks[Math.floor(Math.random() * hooks.length)];
+    if (state.antiDup) {
+      const spds = [1, 1.05, 1.15];
+      const sp = spds[Math.floor(Math.random() * spds.length)];
+      state.segments.forEach(s => s.speed = sp);
+      state.mirror = Math.random() > 0.5;
+      $('fxMirror').classList.toggle('active', state.mirror);
+    }
+    syncTp();
+    recalcTimeline(); renderTimeline();
+    state.currentTime = 0; state.activePlayIdx = -1; syncScrollToTime(0); syncPreview(0, false); renderFrame();
+    toast('🪄 Sulap variasi baru siap!');
   }
+  $('toolMagic').addEventListener('click', doMagic);
+  $('btnMagicTop').addEventListener('click', doMagic);
+
+  // ===== AUDIO TRACK & TELEPROMPTER =====
+  $('audioTrackBar').addEventListener('click', () => openPanel('audio'));
+  function syncTp() {
+    $('tpHookTxt').textContent = $('txtHook').value || '(kosong)';
+    $('tpMidTxt').textContent = $('txtMid').value || '(kosong)';
+    $('tpCtaTxt').textContent = $('txtCta').value || '(kosong)';
+  }
+  ['txtHook', 'txtMid', 'txtCta'].forEach(id => $(id).addEventListener('input', () => { syncTp(); renderFrame(); }));
+  syncTp();
+
+  $('btnUploadAudio').addEventListener('click', () => $('audioInput').click());
+  $('audioInput').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+    state.audioFile = f; state.audioUrl = URL.createObjectURL(f); state.audioEl = new Audio(state.audioUrl);
+    $('audioTrackBar').textContent = '🎵 ' + f.name;
+    $('audioTrackBar').classList.add('has-audio');
+    $('btnRemoveAudio').style.display = 'inline-flex';
+    toast('Audio ditambahkan!');
+  });
+  $('btnRemoveAudio').addEventListener('click', () => {
+    if (state.audioEl) state.audioEl.pause();
+    if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+    state.audioFile = state.audioUrl = state.audioEl = null;
+    $('audioTrackBar').textContent = '♪ Tambah suara';
+    $('audioTrackBar').classList.remove('has-audio');
+    $('btnRemoveAudio').style.display = 'none';
+  });
+
+  let micRec = null, micStream = null, micChunks = [], recInt = null, recStart = 0;
+  $('btnRecord').addEventListener('click', async () => {
+    if (micRec && micRec.state === 'recording') { micRec.stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) return toast('Mikrofon tidak didukung');
+    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast('Izin mikrofon ditolak'); }
+    stopPlayback(); micChunks = [];
+    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+    micRec = new MediaRecorder(micStream, mime ? { mimeType: mime } : undefined);
+    micRec.ondataavailable = (e) => { if (e.data.size) micChunks.push(e.data); };
+    micRec.onstop = () => {
+      clearInterval(recInt);
+      $('btnRecord').textContent = '🎙️ Rekam Suara';
+      ['tpHook','tpMid','tpCta'].forEach(id => $(id).classList.remove('active'));
+      micStream.getTracks().forEach(t => t.stop());
+      stopPlayback();
+      const sec = ((performance.now() - recStart) / 1000).toFixed(1);
+      const blob = new Blob(micChunks, { type: mime || 'audio/webm' });
+      const file = new File([blob], `suara-${Date.now()}.webm`, { type: blob.type });
+      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+      state.audioFile = file; state.audioUrl = URL.createObjectURL(file); state.audioEl = new Audio(state.audioUrl);
+      $('audioTrackBar').textContent = `🎙️ Rekaman Suara (${sec}s)`;
+      $('audioTrackBar').classList.add('has-audio');
+      $('btnRemoveAudio').style.display = 'inline-flex';
+      toast(`Rekaman (${sec}s) tersimpan!`);
+    };
+    recStart = performance.now();
+    micRec.start(200);
+    $('btnRecord').textContent = '⏹️ Selesai Rekam';
+    if (state.segments.length) { state.currentTime = 0; startPlayback(); }
+    recInt = setInterval(() => {
+      const s = (performance.now() - recStart) / 1000;
+      const dur = state.totalDuration || 10;
+      const hEnd = Math.min(3, dur * 0.35), cStart = Math.max(dur - 3, dur * 0.7);
+      $('tpHook').classList.toggle('active', s < hEnd);
+      $('tpMid').classList.toggle('active', s >= hEnd && s < cStart);
+      $('tpCta').classList.toggle('active', s >= cStart);
+    }, 100);
+  });
 
   // ===== CANVAS RENDER =====
   function drawCover(c, video, w, h, zoom = 1, mirror = false) {
@@ -932,39 +1064,26 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
     if (!text.trim()) return;
     c.save();
     c.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    const words = text.trim().split(/\s+/);
-    const lines = [];
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const words = text.trim().split(/\s+/), lines = [];
     let line = '';
     for (const w of words) {
       const test = line ? line + ' ' + w : w;
-      if (c.measureText(test).width > maxW && line) { lines.push(line); line = w; }
-      else line = test;
+      if (c.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
     }
     if (line) lines.push(line);
-
-    const lh = fontSize * 1.28;
-    const startY = y - (lines.length * lh) / 2 + lh / 2;
+    const lh = fontSize * 1.28, startY = y - (lines.length * lh) / 2 + lh / 2;
     lines.forEach((ln, i) => {
       const ly = startY + i * lh;
       if (state.txtStyle === 'box') {
-        const tw = c.measureText(ln).width;
-        const px = fontSize * 0.48, py = fontSize * 0.28;
+        const tw = c.measureText(ln).width, px = fontSize * 0.45, py = fontSize * 0.25;
         c.fillStyle = 'rgba(0,0,0,0.68)';
-        c.beginPath();
-        c.roundRect(x - tw / 2 - px, ly - lh / 2 - py / 2, tw + px * 2, lh + py * 0.4, fontSize * 0.3);
-        c.fill();
-        c.fillStyle = '#fff';
-        c.fillText(ln, x, ly);
+        c.beginPath(); c.roundRect(x - tw/2 - px, ly - lh/2 - py/2, tw + px*2, lh + py*0.4, fontSize*0.3); c.fill();
+        c.fillStyle = '#fff'; c.fillText(ln, x, ly);
       } else {
-        c.lineJoin = 'round';
-        c.lineWidth = Math.max(4, fontSize * 0.18);
-        c.strokeStyle = 'rgba(0,0,0,0.92)';
-        c.shadowColor = 'rgba(0,0,0,0.5)';
-        c.shadowBlur = fontSize * 0.22;
-        c.strokeText(ln, x, ly);
-        c.shadowBlur = 0;
+        c.lineJoin = 'round'; c.lineWidth = Math.max(4, fontSize * 0.18);
+        c.strokeStyle = 'rgba(0,0,0,0.92)'; c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = fontSize * 0.2;
+        c.strokeText(ln, x, ly); c.shadowBlur = 0;
         c.fillStyle = state.txtStyle === 'yellow' ? '#FFE600' : '#FFFFFF';
         c.fillText(ln, x, ly);
       }
@@ -972,74 +1091,53 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
     c.restore();
   }
 
-  function drawSafeZone(c, w, h) {
-    c.save();
-    c.fillStyle = 'rgba(255, 59, 92, 0.15)';
-    c.fillRect(0, 0, w, h * 0.11);
-    c.fillRect(w * 0.82, h * 0.42, w * 0.18, h * 0.38);
-    c.fillRect(0, h * 0.78, w, h * 0.22);
-    c.strokeStyle = 'rgba(0, 200, 255, 0.85)';
-    c.lineWidth = 2;
-    c.setLineDash([7, 5]);
-    c.strokeRect(w * 0.05, h * 0.12, w * 0.75, h * 0.65);
-    c.restore();
-  }
-
-  function renderToContext(c, w, h, time, withSafe) {
-    c.fillStyle = '#000';
-    c.fillRect(0, 0, w, h);
+  function renderToContext(c, w, h, t, withSafe) {
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
     if (!state.segments.length) {
-      c.save();
-      c.fillStyle = '#0c1626'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#8aa4c2'; c.textAlign = 'center';
-      c.font = `700 ${Math.round(w * 0.045)}px sans-serif`;
-      c.fillText('Ketuk ＋ Tambah Klip', w / 2, h / 2 - 8);
-      c.font = `400 ${Math.round(w * 0.032)}px sans-serif`;
-      c.fillText('Video 9:16 siap otomatis', w / 2, h / 2 + 24);
-      c.restore();
-      return;
+      c.save(); c.fillStyle = '#111115'; c.fillRect(0,0,w,h);
+      c.fillStyle = '#8e8e98'; c.textAlign = 'center';
+      c.font = `700 ${Math.round(w*0.048)}px sans-serif`; c.fillText('Ketuk ＋ Tambah Video', w/2, h/2 - 6);
+      c.font = `400 ${Math.round(w*0.032)}px sans-serif`; c.fillText('Format 9:16 TikTok & Shopee', w/2, h/2 + 24);
+      c.restore(); return;
     }
-
-    let seg = state.segments.find(s => time >= s.outStart && time < s.outEnd) || state.segments[state.segments.length - 1];
-    const prog = Math.max(0, Math.min(1, (time - seg.outStart) / (seg.outEnd - seg.outStart || 1)));
+    const idx = getSegmentAt(t);
+    const seg = state.segments[idx];
+    const prog = Math.max(0, Math.min(1, (t - seg.outStart) / (seg.outDur || 1)));
     const zoom = state.kenBurns ? (seg.zoomDir > 0 ? 1 + prog * 0.08 : 1.08 - prog * 0.08) : 1;
-    drawCover(c, seg.clip.videoEl, w, h, zoom, state.mirror);
+    drawCover(c, seg.videoEl, w, h, zoom, state.mirror);
 
     const dur = state.totalDuration;
     let txt = $('txtMid').value;
-    if (time < Math.min(3, dur * 0.35)) txt = $('txtHook').value;
-    else if (time >= Math.max(dur - 3, dur * 0.7)) txt = $('txtCta').value;
-
-    const ty = state.txtPos === 'top' ? h * 0.22 : state.txtPos === 'bottom' ? h * 0.71 : h * 0.50;
+    if (t < Math.min(3, dur * 0.35)) txt = $('txtHook').value;
+    else if (t >= Math.max(dur - 3, dur * 0.7)) txt = $('txtCta').value;
+    const ty = state.txtPos === 'top' ? h * 0.20 : state.txtPos === 'bottom' ? h * 0.72 : h * 0.50;
     drawCaption(c, txt, w * 0.5, ty, w * 0.84, Math.round(w * 0.056));
-    if (withSafe) drawSafeZone(c, w, h);
+
+    if (withSafe) {
+      c.save(); c.fillStyle = 'rgba(255,59,92,0.16)';
+      c.fillRect(0, 0, w, h*0.11); c.fillRect(w*0.82, h*0.42, w*0.18, h*0.38); c.fillRect(0, h*0.78, w, h*0.22);
+      c.strokeStyle = 'rgba(0,200,255,0.85)'; c.lineWidth = 2; c.setLineDash([7,5]);
+      c.strokeRect(w*0.05, h*0.12, w*0.75, h*0.65); c.restore();
+    }
   }
 
   function renderFrame() {
     renderToContext(ctx, canvas.width, canvas.height, state.currentTime, state.safeZone);
-    $('timeCurrent').textContent = state.currentTime.toFixed(1) + 's';
-    $('scrubberFill').style.width = (state.totalDuration > 0 ? (state.currentTime / state.totalDuration) * 100 : 0) + '%';
+    $('timeNow').textContent = fmtTime(state.currentTime);
   }
 
   // ===== PLAYBACK =====
-  function syncPreview(time, play) {
-    const idx = state.segments.findIndex(s => time >= s.outStart && time < s.outEnd);
-    const segIdx = idx >= 0 ? idx : state.segments.length - 1;
-    if (segIdx < 0) return;
-    const seg = state.segments[segIdx];
-    const origVol = Number($('volOriginal').value) / 100;
-
-    state.segments.forEach((s, i) => {
-      if (i !== segIdx && !s.clip.videoEl.paused) { s.clip.videoEl.pause(); s.clip.videoEl.muted = true; }
-    });
-    const v = seg.clip.videoEl;
+  function syncPreview(t, play) {
+    const idx = getSegmentAt(t);
+    if (idx < 0) return;
+    const seg = state.segments[idx];
+    state.segments.forEach((s, i) => { if (i !== idx && !s.videoEl.paused) { s.videoEl.pause(); s.videoEl.muted = true; } });
+    const v = seg.videoEl;
     v.playbackRate = seg.speed;
-    v.muted = origVol === 0;
-    v.volume = origVol;
-
-    if (state.activeSegIdx !== segIdx) {
-      v.currentTime = Math.min(seg.trimStart + (time - seg.outStart) * seg.speed, Math.max(0, seg.clip.duration - 0.05));
-      state.activeSegIdx = segIdx;
+    v.muted = state.origMuted;
+    if (state.activePlayIdx !== idx) {
+      v.currentTime = Math.min(seg.trimStart + (t - seg.outStart) * seg.speed, Math.max(0, seg.rawDur - 0.05));
+      state.activePlayIdx = idx;
     }
     if (play && v.paused) v.play().catch(() => {});
     else if (!play && !v.paused) v.pause();
@@ -1047,22 +1145,20 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
 
   function startPlayback() {
     if (!state.segments.length) return $('clipInput').click();
-    if (state.currentTime >= state.totalDuration - 0.05) { state.currentTime = 0; state.activeSegIdx = -1; }
-    state.isPlaying = true;
-    state.lastTick = performance.now();
-    $('previewBox').classList.remove('paused');
+    if (state.currentTime >= state.totalDuration - 0.05) { state.currentTime = 0; state.activePlayIdx = -1; }
+    state.isPlaying = true; state.lastTick = performance.now();
+    $('btnPlay').textContent = '⏸';
     if (state.audioEl) { state.audioEl.currentTime = state.currentTime % (state.audioEl.duration || 999); state.audioEl.play().catch(() => {}); }
-
     const loop = (now) => {
       if (!state.isPlaying) return;
       state.currentTime += (now - state.lastTick) / 1000;
       state.lastTick = now;
       if (state.currentTime >= state.totalDuration) {
-        state.currentTime = 0;
-        state.activeSegIdx = -1;
+        state.currentTime = 0; state.activePlayIdx = -1;
         if (state.audioEl) state.audioEl.currentTime = 0;
       }
       syncPreview(state.currentTime, true);
+      syncScrollToTime(state.currentTime);
       renderFrame();
       state.rafId = requestAnimationFrame(loop);
     };
@@ -1070,138 +1166,28 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
   }
 
   function stopPlayback() {
-    state.isPlaying = false;
-    cancelAnimationFrame(state.rafId);
-    $('previewBox').classList.add('paused');
-    state.clips.forEach(c => c.videoEl.pause());
+    state.isPlaying = false; cancelAnimationFrame(state.rafId);
+    $('btnPlay').textContent = '▶';
+    state.segments.forEach(s => s.videoEl.pause());
     if (state.audioEl) state.audioEl.pause();
   }
 
-  $('previewBox').addEventListener('click', () => state.isPlaying ? stopPlayback() : startPlayback());
-  $('scrubberTrack').addEventListener('click', (e) => {
-    if (!state.totalDuration) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    state.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * state.totalDuration;
-    state.activeSegIdx = -1;
-    syncPreview(state.currentTime, state.isPlaying);
-    renderFrame();
-  });
+  $('btnPlay').addEventListener('click', () => state.isPlaying ? stopPlayback() : startPlayback());
+  $('previewFrame').addEventListener('click', () => state.isPlaying ? stopPlayback() : startPlayback());
 
-  // ===== SHUFFLE & RANDOMIZE =====
-  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
-  $('btnShuffle').addEventListener('click', () => { stopPlayback(); shuffle(state.clips); rebuildTimeline(); renderFilmstrip(); renderFrame(); toast('Urutan klip diacak!'); });
-  $('btnRandomize').addEventListener('click', () => {
-    stopPlayback();
-    if (state.clips.length > 1) shuffle(state.clips);
-    const hooks = $('hookBank').value.split('\n').map(s => s.trim()).filter(Boolean);
-    if (hooks.length) $('txtHook').value = hooks[Math.floor(Math.random() * hooks.length)];
-    if (state.antiDup) {
-      const speeds = [1, 1.05, 1.15];
-      state.speed = speeds[Math.floor(Math.random() * speeds.length)];
-      state.mirror = Math.random() > 0.5;
-      $('toggleMirror').classList.toggle('active', state.mirror);
-      $('speedPills').querySelectorAll('.opt-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === state.speed));
-    }
-    syncTp();
-    rebuildTimeline(); renderFilmstrip(); state.currentTime = 0; state.activeSegIdx = -1; syncPreview(0, false); renderFrame();
-    toast('🎲 Variasi baru siap!');
-  });
-
-  // ===== TEXT & TELEPROMPTER =====
-  function syncTp() {
-    $('tpHookTxt').textContent = $('txtHook').value || '(kosong)';
-    $('tpMidTxt').textContent = $('txtMid').value || '(kosong)';
-    $('tpCtaTxt').textContent = $('txtCta').value || '(kosong)';
-  }
-  ['txtHook', 'txtMid', 'txtCta'].forEach(id => $(id).addEventListener('input', () => { syncTp(); renderFrame(); }));
-  syncTp();
-
-  // ===== AUDIO & MIC RECORDING =====
-  $('volOriginal').addEventListener('input', () => {
-    const v = Number($('volOriginal').value);
-    $('volOrigVal').textContent = v === 0 ? '0% (Mute)' : v + '%';
-  });
-
-  $('btnUploadAudio').addEventListener('click', () => $('audioInput').click());
-  $('audioInput').addEventListener('change', (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-    state.audioFile = f; state.audioUrl = URL.createObjectURL(f);
-    state.audioEl = new Audio(state.audioUrl);
-    $('voName').textContent = '🎵 ' + f.name;
-    $('voStatusRow').style.display = 'flex';
-    toast('Audio ditambahkan!');
-  });
-
-  $('btnRemoveAudio').addEventListener('click', () => {
-    if (state.audioEl) state.audioEl.pause();
-    if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-    state.audioFile = state.audioUrl = state.audioEl = null;
-    $('voStatusRow').style.display = 'none';
-  });
-
-  let micRec = null, micStream = null, micChunks = [], recInt = null, recStart = 0;
-  $('btnRecord').addEventListener('click', async () => {
-    if (micRec && micRec.state === 'recording') { micRec.stop(); return; }
-    if (!navigator.mediaDevices?.getUserMedia) return toast('Mikrofon tidak didukung browser');
-    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { return toast('Izin mikrofon ditolak'); }
-
-    stopPlayback();
-    micChunks = [];
-    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
-    micRec = new MediaRecorder(micStream, mime ? { mimeType: mime } : undefined);
-    micRec.ondataavailable = (e) => { if (e.data.size) micChunks.push(e.data); };
-    micRec.onstop = () => {
-      clearInterval(recInt);
-      $('recDot').classList.remove('active');
-      $('btnRecord').textContent = '🎙️ Mulai Rekam';
-      ['tpHook','tpMid','tpCta'].forEach(id => $(id).classList.remove('active'));
-      micStream.getTracks().forEach(t => t.stop());
-      stopPlayback();
-      const sec = ((performance.now() - recStart) / 1000).toFixed(1);
-      const blob = new Blob(micChunks, { type: mime || 'audio/webm' });
-      const file = new File([blob], `suara-${Date.now()}.webm`, { type: blob.type });
-      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-      state.audioFile = file; state.audioUrl = URL.createObjectURL(file);
-      state.audioEl = new Audio(state.audioUrl);
-      $('voName').textContent = `🎙️ Rekaman (${sec}s)`;
-      $('voStatusRow').style.display = 'flex';
-      toast(`Suara (${sec}s) tersimpan!`);
-    };
-
-    recStart = performance.now();
-    micRec.start(200);
-    $('recDot').classList.add('active');
-    $('btnRecord').textContent = '⏹️ Selesai';
-    if (state.segments.length) { state.currentTime = 0; startPlayback(); }
-    recInt = setInterval(() => {
-      const s = (performance.now() - recStart) / 1000;
-      $('recTime').textContent = s.toFixed(1) + 's';
-      const dur = state.totalDuration || 10;
-      const hEnd = Math.min(3, dur * 0.35), cStart = Math.max(dur - 3, dur * 0.7);
-      $('tpHook').classList.toggle('active', s < hEnd);
-      $('tpMid').classList.toggle('active', s >= hEnd && s < cStart);
-      $('tpCta').classList.toggle('active', s >= cStart);
-    }, 100);
-  });
-
-  // ===== SMOOTH EXPORT =====
-  $('btnCloseModal').addEventListener('click', () => $('exportModal').classList.remove('open'));
+  // ===== EXPORT =====
+  $('btnCloseExport').addEventListener('click', () => $('exportModal').classList.remove('open'));
   $('btnExport').addEventListener('click', async () => {
     if (!state.segments.length || state.isExporting) return;
-    stopPlayback();
-    state.isExporting = true;
+    stopPlayback(); closePanels(); state.isExporting = true;
     $('exportModal').classList.add('open');
-    $('exportDoneActions').style.display = 'none';
+    $('exportActions').style.display = 'none';
     $('exportTitle').textContent = 'Merakit Video 9:16...';
-    $('exportProgress').style.width = '0%';
-    $('exportPct').textContent = '0%';
+    $('exportProg').style.width = '0%'; $('exportPct').textContent = '0%';
 
     const isHD = state.exportRes === 1080;
     const expW = isHD ? 1080 : 720, expH = isHD ? 1920 : 1280;
-    const expC = document.createElement('canvas');
-    expC.width = expW; expC.height = expH;
+    const expC = document.createElement('canvas'); expC.width = expW; expC.height = expH;
     const expCtx = expC.getContext('2d');
 
     let audioCtx = null;
@@ -1210,11 +1196,8 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
       if (state.audioFile && (window.AudioContext || window.webkitAudioContext)) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const dest = audioCtx.createMediaStreamDestination();
-        const decoded = await audioCtx.decodeAudioData(await state.audioFile.arrayBuffer());
-        const src = audioCtx.createBufferSource();
-        src.buffer = decoded;
-        src.connect(dest);
-        src.start(0);
+        const dec = await audioCtx.decodeAudioData(await state.audioFile.arrayBuffer());
+        const src = audioCtx.createBufferSource(); src.buffer = dec; src.connect(dest); src.start(0);
         dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
       }
     } catch (_) {}
@@ -1228,10 +1211,8 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
     const doneP = new Promise(res => { rec.onstop = () => res(new Blob(chunks, { type: mimeType || 'video/webm' })); });
 
     const first = state.segments[0];
-    first.clip.videoEl.currentTime = first.trimStart;
-    first.clip.videoEl.playbackRate = first.speed;
-    first.clip.videoEl.muted = true;
-    await first.clip.videoEl.play().catch(() => {});
+    first.videoEl.currentTime = first.trimStart; first.videoEl.playbackRate = first.speed; first.videoEl.muted = true;
+    await first.videoEl.play().catch(() => {});
     await new Promise(r => setTimeout(r, 120));
 
     rec.start(200);
@@ -1242,27 +1223,23 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
       const step = (now) => {
         const el = (now - startTs) / 1000;
         if (el >= total) return res();
-        const idx = state.segments.findIndex(s => el >= s.outStart && el < s.outEnd);
-        const sIdx = idx >= 0 ? idx : state.segments.length - 1;
+        const sIdx = getSegmentAt(el);
         if (sIdx !== curSeg) {
-          state.segments[curSeg].clip.videoEl.pause();
+          state.segments[curSeg].videoEl.pause();
           curSeg = sIdx;
           const sg = state.segments[sIdx];
-          sg.clip.videoEl.currentTime = sg.trimStart;
-          sg.clip.videoEl.playbackRate = sg.speed;
-          sg.clip.videoEl.muted = true;
-          sg.clip.videoEl.play().catch(() => {});
+          sg.videoEl.currentTime = sg.trimStart; sg.videoEl.playbackRate = sg.speed; sg.videoEl.muted = true;
+          sg.videoEl.play().catch(() => {});
         }
         renderToContext(expCtx, expW, expH, el, false);
         const pct = Math.min(99, Math.round((el / total) * 100));
-        $('exportProgress').style.width = pct + '%';
-        $('exportPct').textContent = pct + '%';
+        $('exportProg').style.width = pct + '%'; $('exportPct').textContent = pct + '%';
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
 
-    state.clips.forEach(c => c.videoEl.pause());
+    state.segments.forEach(s => s.videoEl.pause());
     rec.stop();
     if (audioCtx) audioCtx.close().catch(() => {});
 
@@ -1271,13 +1248,13 @@ Yang sering kehabisan, stoknya baru restock nih!</textarea>
     dl.href = URL.createObjectURL(blob);
     dl.download = `halo-studio-${Date.now()}.${ext}`;
     dl.textContent = `⬇️ Simpan Video (.${ext.toUpperCase()})`;
-    $('exportProgress').style.width = '100%';
-    $('exportPct').textContent = '100% Selesai!';
+    $('exportProg').style.width = '100%'; $('exportPct').textContent = '100% Selesai!';
     $('exportTitle').textContent = '✅ Video Siap Upload!';
-    $('exportDoneActions').style.display = 'flex';
+    $('exportActions').style.display = 'flex';
     state.isExporting = false;
   });
 
+  renderTimeline();
   renderFrame();
 })();
 </script>
