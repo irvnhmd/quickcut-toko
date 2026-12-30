@@ -3,37 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>QuickCut Toko — Auto-Edit Video 9:16 TikTok Shop & Shopee</title>
+  <title>Halo Studio — Auto-Edit Video 9:16 TikTok Shop & Shopee</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <meta name="theme-color" content="#07111e" />
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #141821;
-      --surface-2: #1c2230;
-      --border: #283044;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #fe2c55;
-      --primary-hover: #e11d48;
-      --accent: #25f4ee;
-      --shopee: #ee4d2d;
+      --bg: #07111e;
+      --surface: #0d1b2e;
+      --surface-2: #132640;
+      --border: #1e3a5f;
+      --text: #f0f6fc;
+      --text-muted: #8ba8c7;
+      --primary: #00c8ff;
+      --primary-hover: #00aee0;
+      --primary-text: #041320;
+      --accent: #38bdf8;
+      --shopee: #ff5722;
       --success: #10b981;
       --warning: #f59e0b;
       --radius: 14px;
       --radius-sm: 10px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     }
 
     [data-theme="light"] {
-      --bg: #f4f6fa;
+      --bg: #f0f7ff;
       --surface: #ffffff;
-      --surface-2: #eef2f7;
-      --border: #dce3ee;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --primary: #e11d48;
-      --primary-hover: #be123c;
-      --accent: #0ea5e9;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --surface-2: #e6f2ff;
+      --border: #c5dcf5;
+      --text: #0a192f;
+      --text-muted: #4b6584;
+      --primary: #0099cc;
+      --primary-hover: #007ea8;
+      --primary-text: #ffffff;
+      --accent: #0284c7;
+      --shadow: 0 10px 28px rgba(10, 25, 47, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -68,17 +73,14 @@
       gap: 10px;
     }
 
-    .brand-icon {
-      width: 36px;
-      height: 36px;
+    .brand-logo {
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--shopee));
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      color: #fff;
-      font-size: 16px;
-      box-shadow: 0 4px 12px rgba(254, 44, 85, 0.35);
+      background: #ffffff;
+      padding: 3px;
+      object-fit: contain;
+      box-shadow: 0 4px 14px rgba(0, 200, 255, 0.25);
     }
 
     .brand h1 {
@@ -223,7 +225,8 @@
     .btn-primary {
       background: var(--primary);
       border-color: var(--primary);
-      color: #fff;
+      color: var(--primary-text);
+      font-weight: 700;
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
@@ -231,7 +234,7 @@
     }
 
     .btn-accent {
-      background: linear-gradient(135deg, #6366f1, #ec4899);
+      background: linear-gradient(135deg, #00c8ff, #2563eb);
       border: none;
       color: #fff;
     }
@@ -587,16 +590,17 @@
 
 <header>
   <div class="brand">
-    <div class="brand-icon">QC</div>
+    <img src="logo.png" alt="Halo Studio" class="brand-logo" />
     <div>
-      <h1>QuickCut Toko</h1>
-      <p>Auto-Edit Video 9:16 • TikTok Shop & Shopee</p>
+      <h1>Halo Studio</h1>
+      <p>by Halo Halo Toko • Auto-Edit 9:16</p>
     </div>
   </div>
   <div class="header-actions">
     <button class="btn-sm" id="themeToggle" title="Ganti Tema Gelap/Terang">☀️ Terang</button>
   </div>
 </header>
+<div id="videoBin" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;left:-9999px;"></div>
 
 <main class="app-container">
   <!-- LEFT: LIVE PREVIEW 9:16 -->
@@ -629,7 +633,7 @@
         <button class="btn-primary" id="btnExport" disabled>⬇️ Export Video</button>
       </div>
       <div id="downloadArea" style="display:none; text-align:center;">
-        <a id="downloadLink" class="btn btn-success" style="width:100%; text-decoration:none;" download="quickcut-toko.webm">✅ Unduh Video Hasil</a>
+        <a id="downloadLink" class="btn btn-success" style="width:100%; text-decoration:none;" download="halo-studio.webm">✅ Unduh Video Hasil</a>
       </div>
     </div>
   </section>
@@ -654,7 +658,7 @@
       <div class="dropzone" id="clipDropzone">
         <strong>📁 Klik atau Tarik File Video ke Sini</strong>
         <span>Format .mp4 / .mov / .webm • Maksimal 5 klip (lokal di browser, tanpa upload server)</span>
-        <input type="file" id="clipInput" accept="video/mp4,video/quicktime,video/webm,video/*" multiple hidden />
+        <input type="file" id="clipInput" accept="video/*" multiple hidden />
       </div>
 
       <div class="clip-list" id="clipList"></div>
@@ -957,24 +961,43 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
   });
 
   async function handleClipFiles(fileList) {
-    const files = Array.from(fileList).filter(f => f.type.startsWith('video/'));
+    const isVideoFile = (f) =>
+      (f.type && f.type.startsWith('video/')) ||
+      /\.(mp4|mov|webm|m4v|3gp|mkv|avi)$/i.test(f.name || '') ||
+      !f.type;
+    const files = Array.from(fileList || []).filter(isVideoFile);
     if (!files.length) return showToast('Pilih file video (.mp4 / .mov / .webm)');
 
     const remaining = 5 - state.clips.length;
     if (remaining <= 0) return showToast('Maksimal 5 klip video!');
 
+    showToast('Memuat video...');
     for (const file of files.slice(0, remaining)) {
       try {
         const clip = await loadVideoClip(file);
         state.clips.push(clip);
       } catch (err) {
-        showToast('Gagal memuat: ' + file.name);
+        showToast('Gagal memuat: ' + (file.name || 'video'));
       }
     }
     rebuildTimeline();
     renderClipList();
     renderFrame();
-    showToast(`${state.clips.length} klip siap dirakit!`);
+    if (state.clips.length) showToast(`${state.clips.length} klip siap dirakit!`);
+  }
+
+  function makeFallbackThumb() {
+    const tc = document.createElement('canvas');
+    tc.width = 90; tc.height = 128;
+    const tctx = tc.getContext('2d');
+    tctx.fillStyle = '#0d1b2e';
+    tctx.fillRect(0, 0, 90, 128);
+    tctx.fillStyle = '#00c8ff';
+    tctx.font = 'bold 28px sans-serif';
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    tctx.fillText('▶', 45, 64);
+    return tc.toDataURL('image/jpeg', 0.7);
   }
 
   function loadVideoClip(file) {
@@ -983,33 +1006,66 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
       const videoEl = document.createElement('video');
       videoEl.src = url;
       videoEl.muted = true;
+      videoEl.defaultMuted = true;
       videoEl.playsInline = true;
+      videoEl.setAttribute('playsinline', '');
+      videoEl.setAttribute('webkit-playsinline', '');
       videoEl.preload = 'auto';
-      videoEl.crossOrigin = 'anonymous';
+      $('videoBin').appendChild(videoEl);
 
-      videoEl.onloadedmetadata = () => {
-        const duration = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 3;
-        videoEl.currentTime = Math.min(0.5, duration / 3);
-      };
-
-      videoEl.onseeked = () => {
-        // Generate thumbnail once
-        if (videoEl._loaded) return;
-        videoEl._loaded = true;
-        const tc = document.createElement('canvas');
-        tc.width = 90; tc.height = 128;
-        const tctx = tc.getContext('2d');
-        drawCover(tctx, videoEl, 90, 128, 1, false);
-        const thumb = tc.toDataURL('image/jpeg', 0.7);
+      let settled = false;
+      const finish = (withFrame) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallbackTimer);
+        let thumb = makeFallbackThumb();
+        if (withFrame && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+          try {
+            const tc = document.createElement('canvas');
+            tc.width = 90; tc.height = 128;
+            const tctx = tc.getContext('2d');
+            drawCover(tctx, videoEl, 90, 128, 1, false);
+            thumb = tc.toDataURL('image/jpeg', 0.7);
+          } catch (_) {}
+        }
+        const dur = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 5;
         resolve({
           id: Math.random().toString(36).slice(2, 9),
-          file, url, name: file.name,
-          duration: videoEl.duration || 3,
+          file, url, name: file.name || 'video-hp.mp4',
+          duration: dur,
           thumb, videoEl
         });
       };
 
-      videoEl.onerror = reject;
+      // Mobile fallback: never hang if onseeked doesn't fire
+      const fallbackTimer = setTimeout(() => finish(true), 2500);
+
+      videoEl.onloadedmetadata = () => {
+        const dur = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 5;
+        try {
+          videoEl.currentTime = Math.min(0.25, dur / 4);
+        } catch (_) {
+          finish(true);
+        }
+      };
+
+      videoEl.onloadeddata = () => {
+        if (videoEl.readyState >= 2) setTimeout(() => finish(true), 250);
+      };
+
+      videoEl.onseeked = () => finish(true);
+
+      videoEl.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          videoEl.remove();
+          URL.revokeObjectURL(url);
+          reject(new Error('Unsupported video'));
+        }
+      };
+
+      videoEl.load();
     });
   }
 
