@@ -650,8 +650,8 @@
     <div style="margin-top: 12px; display: grid; gap: 8px;">
       <div class="form-row">
         <select id="exportQuality" title="Resolusi Export">
-          <option value="720">720×1280 (Cepat / HP)</option>
-          <option value="1080" selected>1080×1920 (Full HD)</option>
+          <option value="720" selected>720×1280 (HD Mulus / HP)</option>
+          <option value="1080">1080×1920 (Full HD / PC)</option>
         </select>
         <button class="btn-primary" id="btnExport" disabled>⬇️ Export Video</button>
       </div>
@@ -745,8 +745,8 @@
         <div>
           <label for="optFilter">Filter Warna Produk</label>
           <select id="optFilter">
-            <option value="none">Asli (Tanpa Filter)</option>
-            <option value="bright" selected>Cerah & Bersih (Rekomendasi)</option>
+            <option value="none" selected>Asli (Paling Mulus & Tajam)</option>
+            <option value="bright">Cerah & Bersih</option>
             <option value="vivid">Tajam & Warna Naik</option>
             <option value="warm">Warm Aesthetic</option>
           </select>
@@ -1732,7 +1732,7 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
     const chunks = [];
     const recorder = new MediaRecorder(mixedStream, {
       mimeType: mimeType || undefined,
-      videoBitsPerSecond: isHD ? 6000000 : 3500000
+      videoBitsPerSecond: isHD ? 10000000 : 6500000
     });
 
     recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1744,12 +1744,22 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
       };
     });
 
+    // Pre-seek first segment cleanly before starting recorder
+    const firstSeg = state.segments[0];
+    if (firstSeg) {
+      firstSeg.clip.videoEl.currentTime = firstSeg.trimStart;
+      firstSeg.clip.videoEl.playbackRate = firstSeg.speed;
+      firstSeg.clip.videoEl.muted = true;
+      await firstSeg.clip.videoEl.play().catch(() => {});
+      await new Promise(r => setTimeout(r, 120));
+    }
+
     recorder.start(200);
 
-    // Real-time render loop for exact duration
+    // Real-time render loop: only seek on segment switch (prevents iOS Safari stutter)
     const startTs = performance.now();
     const total = state.totalDuration;
-    state.activeSegmentIdx = -1;
+    let exportSegIdx = 0;
 
     await new Promise((resolve) => {
       const step = (now) => {
@@ -1758,7 +1768,17 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
           resolve();
           return;
         }
-        syncVideoToTime(elapsed, true);
+        const idx = state.segments.findIndex(s => elapsed >= s.outStart && elapsed < s.outEnd);
+        const segIdx = idx >= 0 ? idx : state.segments.length - 1;
+        if (segIdx !== exportSegIdx) {
+          if (state.segments[exportSegIdx]) state.segments[exportSegIdx].clip.videoEl.pause();
+          exportSegIdx = segIdx;
+          const seg = state.segments[segIdx];
+          seg.clip.videoEl.currentTime = seg.trimStart;
+          seg.clip.videoEl.playbackRate = seg.speed;
+          seg.clip.videoEl.muted = true;
+          seg.clip.videoEl.play().catch(() => {});
+        }
         renderToContext(expCtx, expW, expH, elapsed, false);
 
         const pct = Math.min(99, Math.round((elapsed / total) * 100));
@@ -1784,7 +1804,7 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
       state.isExporting = false;
       const dl = $('downloadLink');
       dl.href = outUrl;
-      dl.download = `quickcut-toko-${Date.now()}.${ext}`;
+      dl.download = `halo-studio-${Date.now()}.${ext}`;
       dl.textContent = `✅ Unduh Video (.${ext.toUpperCase()})`;
       $('downloadArea').style.display = 'block';
       showToast('Video berhasil dirakit! Klik Unduh.');
