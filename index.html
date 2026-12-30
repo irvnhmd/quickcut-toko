@@ -643,7 +643,7 @@
 
     <div class="preview-controls">
       <button class="btn-sm" id="btnPlayPause" disabled>▶️ Putar</button>
-      <button class="btn-sm" id="btnSafeZone">📐 Safe Zone: ON</button>
+      <button class="btn-sm" id="btnSafeZone">📐 Safe Zone: OFF</button>
       <button class="btn-sm btn-accent" id="btnRandomize" disabled>🎲 Acak Variasi</button>
     </div>
 
@@ -787,23 +787,32 @@
 
       <div class="form-row form-group">
         <div>
-          <label for="txtBadge">Stiker / Badge Promo (Opsional)</label>
-          <select id="txtBadge">
-            <option value="">Tanpa Badge</option>
-            <option value="🔥 PROMO HARI INI" selected>🔥 PROMO HARI INI</option>
-            <option value="✅ BISA COD">✅ BISA COD</option>
-            <option value="⚡ FLASH SALE">⚡ FLASH SALE</option>
-            <option value="⭐ BEST SELLER">⭐ BEST SELLER</option>
+          <label for="txtStyle">Gaya Teks</label>
+          <select id="txtStyle">
+            <option value="outline" selected>Modern TikTok (Outline Bersih)</option>
+            <option value="yellow">Kuning Viral (Outline)</option>
+            <option value="box">Kotak Latar Transparan</option>
           </select>
         </div>
         <div>
           <label for="txtPos">Posisi Teks Utama</label>
           <select id="txtPos">
             <option value="top">Atas (Aman dari UI)</option>
-            <option value="middle" selected>Tengah (Fokus)</option>
-            <option value="bottom">Bawah (Di atas Safe Zone)</option>
+            <option value="middle">Tengah</option>
+            <option value="bottom" selected>Bawah (Di atas Keranjang)</option>
           </select>
         </div>
+      </div>
+
+      <div class="form-group">
+        <label for="txtBadge">Stiker / Badge Promo (Opsional)</label>
+        <select id="txtBadge">
+          <option value="" selected>Tanpa Badge (Bersih)</option>
+          <option value="🔥 PROMO HARI INI">🔥 PROMO HARI INI</option>
+          <option value="✅ BISA COD">✅ BISA COD</option>
+          <option value="⚡ FLASH SALE">⚡ FLASH SALE</option>
+          <option value="⭐ BEST SELLER">⭐ BEST SELLER</option>
+        </select>
       </div>
 
       <div class="form-row form-group">
@@ -910,7 +919,7 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
     audioEl: null,
     isPlaying: false,
     isExporting: false,
-    showSafeZone: true,
+    showSafeZone: false,
     currentTime: 0,
     totalDuration: 0,
     segments: [], // computed [{ clip, trimStart, trimDur, outStart, outEnd, speed, zoomDir }]
@@ -1351,26 +1360,41 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
     }
     if (line) lines.push(line);
 
-    const padX = fontSize * 0.55;
-    const padY = fontSize * 0.35;
+    const style = $('txtStyle') ? $('txtStyle').value : 'outline';
+    const padX = fontSize * 0.5;
+    const padY = fontSize * 0.32;
     const totalH = lines.length * lineHeight;
     const startY = y - totalH / 2 + lineHeight / 2;
 
     lines.forEach((ln, i) => {
       const ly = startY + i * lineHeight;
-      const tw = c.measureText(ln).width;
-      const rx = x - tw / 2 - padX;
-      const ry = ly - lineHeight / 2 - padY / 2;
-      const rw = tw + padX * 2;
-      const rh = lineHeight + padY * 0.5;
-
-      c.fillStyle = bgColor;
-      c.beginPath();
-      c.roundRect(rx, ry, rw, rh, fontSize * 0.32);
-      c.fill();
-
-      c.fillStyle = textColor;
-      c.fillText(ln, x, ly);
+      if (style === 'box') {
+        const tw = c.measureText(ln).width;
+        const rx = x - tw / 2 - padX;
+        const ry = ly - lineHeight / 2 - padY / 2;
+        const rw = tw + padX * 2;
+        const rh = lineHeight + padY * 0.45;
+        c.fillStyle = bgColor;
+        c.beginPath();
+        c.roundRect(rx, ry, rw, rh, fontSize * 0.32);
+        c.fill();
+        c.fillStyle = textColor;
+        c.fillText(ln, x, ly);
+      } else {
+        // Modern TikTok / CapCut crisp outline + soft shadow
+        c.lineJoin = 'round';
+        c.miterLimit = 2;
+        c.lineWidth = Math.max(4, fontSize * 0.18);
+        c.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+        c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        c.shadowBlur = fontSize * 0.25;
+        c.shadowOffsetY = fontSize * 0.08;
+        c.strokeText(ln, x, ly);
+        c.shadowBlur = 0;
+        c.shadowOffsetY = 0;
+        c.fillStyle = style === 'yellow' ? '#FFE600' : textColor;
+        c.fillText(ln, x, ly);
+      }
     });
     c.restore();
   }
@@ -1466,12 +1490,12 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
     }
 
     const pos = $('txtPos').value;
-    const textY = pos === 'top' ? h * 0.27 : pos === 'bottom' ? h * 0.67 : h * 0.48;
+    const textY = pos === 'top' ? h * 0.24 : pos === 'bottom' ? h * 0.71 : h * 0.50;
     const bgCol = hexToRgba($('txtBgColor').value, Number($('txtBgAlpha').value));
     const txtCol = $('txtColor').value;
-    const fontSize = Math.round(w * 0.052);
+    const fontSize = Math.round(w * 0.056);
 
-    drawWrappedText(targetCtx, activeText, w * 0.46, textY, w * 0.72, fontSize * 1.32, bgCol, txtCol, fontSize);
+    drawWrappedText(targetCtx, activeText, w * 0.5, textY, w * 0.82, fontSize * 1.28, bgCol, txtCol, fontSize);
 
     if (includeSafeZone) drawSafeZoneOverlay(targetCtx, w, h);
   }
@@ -1628,7 +1652,7 @@ Beneran se-worth it itu buat dipakai harian 👇</textarea>
     });
   });
 
-  ['optKenBurns', 'optFilter', 'optMirror', 'txtHook', 'txtMid', 'txtCta', 'txtBadge', 'txtPos', 'txtColor', 'txtBgColor', 'txtBgAlpha'].forEach(id => {
+  ['optKenBurns', 'optFilter', 'optMirror', 'txtHook', 'txtMid', 'txtCta', 'txtStyle', 'txtBadge', 'txtPos', 'txtColor', 'txtBgColor', 'txtBgAlpha'].forEach(id => {
     $(id).addEventListener('input', () => {
       $('alphaVal').textContent = $('txtBgAlpha').value + '%';
       renderFrame();
